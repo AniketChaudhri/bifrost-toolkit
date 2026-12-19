@@ -32,6 +32,19 @@ uv run bifrost-toolkit ask "What is LangChain used for?" --fallback
 uv run bifrost-toolkit stream "Write a Python email validator" --model mistral/mistral-large-latest
 ```
 
+Gateway features. `logs` and `tools` use the management API, which needs `BIFROST_ADMIN_USERNAME`
+and `BIFROST_ADMIN_PASSWORD` when dashboard login is on:
+
+```
+uv run bifrost-toolkit balance --requests 10
+uv run bifrost-toolkit logs --limit 5
+uv run bifrost-toolkit ask "Hi" --virtual-key sk-bf-...
+uv run bifrost-toolkit tools list
+uv run bifrost-toolkit tools ask "What are the stream modes in langgraph?" --server deepwiki
+```
+
+MCP servers are added under **MCP Gateway** in the web UI, with **Auto-execute** on for their tools.
+
 Direct provider calls, without the gateway:
 
 ```
