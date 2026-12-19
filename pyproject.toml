@@ -5,7 +5,9 @@ description = "Command-line client for a self-hosted Bifrost AI gateway"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "groq",
     "httpx",
+    "mistralai",
     "python-dotenv",
 ]
 
