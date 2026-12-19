@@ -8,6 +8,7 @@ dependencies = [
     "groq",
     "httpx",
     "mistralai",
+    "openai",
     "python-dotenv",
 ]
 

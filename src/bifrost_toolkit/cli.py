@@ -1,7 +1,9 @@
 import argparse
 
+import openai
+
 from bifrost_toolkit import direct, gateway
-from bifrost_toolkit.settings import BIFROST_BASE_URL
+from bifrost_toolkit.settings import BIFROST_BASE_URL, DEFAULT_FALLBACK, DEFAULT_MODEL
 
 
 def print_result(result: direct.Result) -> None:
@@ -33,6 +35,28 @@ def direct_fallback(args: argparse.Namespace) -> None:
     print_result(direct.ask_with_fallback(args.prompt))
 
 
+def gateway_ask(args: argparse.Namespace) -> None:
+    answer = gateway.ask(args.prompt, args.model, args.fallback)
+    print(f"[{answer.provider}] {answer.text}")
+
+
+def gateway_stream(args: argparse.Namespace) -> None:
+    print_stream(gateway.stream(args.prompt, args.model))
+
+
+def add_gateway_commands(commands) -> None:
+    ask = commands.add_parser("ask", help="one completion through the gateway")
+    ask.add_argument("prompt")
+    ask.add_argument("--model", default=DEFAULT_MODEL, help="provider/model, e.g. mistral/mistral-large-latest")
+    ask.add_argument("--fallback", nargs="?", const=DEFAULT_FALLBACK, help=f"fallback model (default: {DEFAULT_FALLBACK})")
+    ask.set_defaults(run=gateway_ask)
+
+    stream = commands.add_parser("stream", help="stream a completion through the gateway")
+    stream.add_argument("prompt")
+    stream.add_argument("--model", default=DEFAULT_MODEL)
+    stream.set_defaults(run=gateway_stream)
+
+
 def add_direct_commands(commands) -> None:
     direct_commands = commands.add_parser("direct", help="call providers with their own SDKs").add_subparsers(
         required=True
@@ -57,6 +81,7 @@ def build_parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(required=True)
 
     commands.add_parser("health", help="check that the gateway is running").set_defaults(run=health)
+    add_gateway_commands(commands)
     add_direct_commands(commands)
 
     return parser
@@ -64,4 +89,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     args = build_parser().parse_args()
-    args.run(args)
+    try:
+        args.run(args)
+    except openai.APIError as error:
+        raise SystemExit(f"Gateway request failed: {error}")
