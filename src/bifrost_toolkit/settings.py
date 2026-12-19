@@ -12,6 +12,12 @@ BIFROST_ADMIN_PASSWORD = os.getenv("BIFROST_ADMIN_PASSWORD", "")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 MISTRAL_API_KEY = os.getenv("MISTRAL_API_KEY", "")
 
+JINA_API_KEY = os.getenv("JINA_API_KEY", "")
+QDRANT_URL = os.getenv("QDRANT_URL", "")
+QDRANT_API_KEY = os.getenv("QDRANT_API_KEY", "")
+QDRANT_PORT = int(os.getenv("QDRANT_PORT", "6333"))
+QDRANT_COLLECTION = "bifrost_rag_demo"
+
 GROQ_MODEL = "openai/gpt-oss-120b"
 MISTRAL_MODEL = "mistral-large-latest"
 

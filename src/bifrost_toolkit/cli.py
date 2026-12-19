@@ -1,12 +1,13 @@
 import argparse
 import pprint
 from collections import Counter
+from pathlib import Path
 
 import httpx
 import openai
 
-from bifrost_toolkit import direct, gateway, tools
-from bifrost_toolkit.settings import BIFROST_BASE_URL, DEFAULT_FALLBACK, DEFAULT_MODEL
+from bifrost_toolkit import direct, gateway, rag, tools
+from bifrost_toolkit.settings import BIFROST_BASE_URL, DEFAULT_FALLBACK, DEFAULT_MODEL, QDRANT_COLLECTION
 
 
 def print_result(result: direct.Result) -> None:
@@ -68,6 +69,20 @@ def tools_ask(args: argparse.Namespace) -> None:
     print(message.get("content") or message.get("tool_calls"))
 
 
+def rag_index(args: argparse.Namespace) -> None:
+    lines = Path(args.file).read_text(encoding="utf-8").splitlines()
+    texts = [line.strip() for line in lines if line.strip()]
+    rag.index(texts)
+    print(f'Indexed {len(texts)} documents into "{QDRANT_COLLECTION}"')
+
+
+def rag_ask(args: argparse.Namespace) -> None:
+    result = rag.ask(args.question, args.model, args.top_k)
+    print(f"[{result.answer.provider}] {result.answer.text}\n\nSources:")
+    for text, score in result.sources:
+        print(f"  [{score:.3f}] {text}")
+
+
 def add_gateway_commands(commands) -> None:
     ask = commands.add_parser("ask", help="one completion through the gateway")
     ask.add_argument("prompt")
@@ -102,6 +117,22 @@ def add_tools_commands(commands) -> None:
     ask.set_defaults(run=tools_ask)
 
 
+def add_rag_commands(commands) -> None:
+    rag_commands = commands.add_parser("rag", help="answer questions from a Qdrant knowledge base").add_subparsers(
+        required=True
+    )
+
+    index = rag_commands.add_parser("index", help="rebuild the collection from a text file, one document per line")
+    index.add_argument("--file", default="data/knowledge.txt")
+    index.set_defaults(run=rag_index)
+
+    ask = rag_commands.add_parser("ask", help="retrieve context and answer through the gateway")
+    ask.add_argument("question")
+    ask.add_argument("--model", default=DEFAULT_MODEL)
+    ask.add_argument("--top-k", type=int, default=3)
+    ask.set_defaults(run=rag_ask)
+
+
 def add_direct_commands(commands) -> None:
     direct_commands = commands.add_parser("direct", help="call providers with their own SDKs").add_subparsers(
         required=True
@@ -128,6 +159,7 @@ def build_parser() -> argparse.ArgumentParser:
     commands.add_parser("health", help="check that the gateway is running").set_defaults(run=health)
     add_gateway_commands(commands)
     add_tools_commands(commands)
+    add_rag_commands(commands)
     add_direct_commands(commands)
 
     return parser

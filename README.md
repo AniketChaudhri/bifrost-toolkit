@@ -45,10 +45,32 @@ uv run bifrost-toolkit tools ask "What are the stream modes in langgraph?" --ser
 
 MCP servers are added under **MCP Gateway** in the web UI, with **Auto-execute** on for their tools.
 
+RAG over `data/knowledge.txt`, with Jina embeddings, Qdrant Cloud retrieval and generation through the
+gateway. Set `QDRANT_PORT=443` if port 6333 is blocked on your network:
+
+```
+uv run bifrost-toolkit rag index
+uv run bifrost-toolkit rag ask "What hardware does Groq use for inference?"
+```
+
 Direct provider calls, without the gateway:
 
 ```
 uv run bifrost-toolkit direct ask "What is the capital of France?" --provider mistral
 uv run bifrost-toolkit direct stream "Write a Python email validator"
 uv run bifrost-toolkit direct fallback "What is LangChain used for?"
+```
+
+## Layout
+
+```
+src/bifrost_toolkit/
+├── settings.py     environment and model names
+├── direct.py       Groq and Mistral SDKs, no gateway
+├── gateway.py      chat, streaming, load balancing and logs through Bifrost
+├── tools.py        MCP tool calls through Bifrost
+├── embeddings.py   Jina embeddings for LangChain
+├── rag.py          Qdrant indexing and retrieval-augmented answers
+└── cli.py          command-line entry point
+data/knowledge.txt  documents for the RAG demo
 ```

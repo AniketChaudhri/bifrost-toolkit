@@ -7,9 +7,12 @@ requires-python = ">=3.11"
 dependencies = [
     "groq",
     "httpx",
+    "langchain-core",
+    "langchain-qdrant",
     "mistralai",
     "openai",
     "python-dotenv",
+    "qdrant-client",
 ]
 
 [project.scripts]

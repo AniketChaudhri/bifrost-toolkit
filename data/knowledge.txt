@@ -1,0 +1,7 @@
+Bifrost is a Go-based, open-source AI gateway built by Maxim AI, released under Apache 2.0.
+Bifrost supports automatic failover across providers, triggered on 5xx errors, 429 rate limits, and 401 auth failures.
+Bifrost exposes a single OpenAI-compatible /v1/chat/completions endpoint; the provider is selected via a "provider/model" string.
+Groq serves LLMs on custom LPU hardware, offering very low-latency inference with a free API tier.
+Mistral AI offers La Plateforme with a free tier for models like mistral-large-latest and mistral-small-latest.
+Qdrant Cloud is a managed vector database used here for RAG retrieval, reached over a URL and API key.
+Jina AI provides an embeddings API (jina-embeddings-v4) with task-specific adapters for retrieval and classification.
